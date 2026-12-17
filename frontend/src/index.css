@@ -1,0 +1,103 @@
+@import "tailwindcss";
+
+:root {
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #1b1e24;
+  background: #f6f7f9;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  background: #f6f7f9;
+}
+
+* {
+  cursor: default;
+}
+
+button:not(:disabled),
+button:not(:disabled) *,
+[role="button"]:not([aria-disabled="true"]),
+[role="button"]:not([aria-disabled="true"]) *,
+[role="menuitem"]:not([aria-disabled="true"]),
+[role="menuitem"]:not([aria-disabled="true"]) *,
+[role="switch"]:not(:disabled):not([aria-disabled="true"]),
+[role="switch"]:not(:disabled):not([aria-disabled="true"]) *,
+[role="tab"]:not([aria-disabled="true"]),
+[role="tab"]:not([aria-disabled="true"]) *,
+[role="combobox"]:not([aria-disabled="true"]),
+[role="combobox"]:not([aria-disabled="true"]) *,
+[role="option"]:not([aria-disabled="true"]),
+[role="option"]:not([aria-disabled="true"]) *,
+select,
+select *,
+summary,
+summary *,
+a[href],
+a[href] * {
+  cursor: pointer;
+}
+
+button,
+[role="button"],
+[role="menuitem"],
+[role="switch"],
+[role="tab"] {
+  user-select: none;
+  -webkit-user-select: none;
+  caret-color: transparent;
+}
+
+button:disabled,
+button:disabled *,
+[aria-disabled="true"],
+[aria-disabled="true"] * {
+  cursor: not-allowed;
+}
+
+input,
+textarea,
+[contenteditable]:not([contenteditable="false"]),
+[contenteditable]:not([contenteditable="false"]) *,
+[role="textbox"]:not([aria-readonly="true"]),
+[role="textbox"]:not([aria-readonly="true"]) * {
+  cursor: text;
+  caret-color: auto;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+input[type="button"],
+input[type="submit"],
+input[type="reset"],
+input[type="image"],
+input[type="file"],
+input[type="checkbox"],
+input[type="radio"],
+input[type="range"],
+input[type="color"] {
+  cursor: pointer;
+}
+
+button,
+input,
+textarea,
+select,
+a,
+[role="button"] {
+  transition-property: color, background-color, border-color, opacity, box-shadow;
+  transition-duration: 150ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:focus-visible {
+  outline: 2px solid #315f87;
+  outline-offset: 2px;
+}
+
+::selection {
+  background: #d6e2ed;
+}
