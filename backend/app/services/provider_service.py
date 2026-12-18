@@ -42,8 +42,8 @@ def list_providers(db: Session, ctx: RequestContext) -> list[LLMProviderConfig]:
 
 def create_provider(db: Session, ctx: RequestContext, payload: ProviderIn) -> LLMProviderConfig:
     key = payload.api_key.get_secret_value().strip() if payload.api_key else None
-    if payload.provider == "groq" and (not key or len(key) < 8):
-        raise bad_request("A Groq API key is required", "missing_api_key")
+    if payload.provider in {"groq", "openrouter"} and (not key or len(key) < 8):
+        raise bad_request(f"A {payload.provider.capitalize()} API key is required", "missing_api_key")
     p = LLMProviderConfig(
         workspace_id=ctx.workspace.id, name=payload.name.strip(), provider=payload.provider,
         default_model=(payload.default_model or DEFAULT_MODELS[payload.provider]).strip(),

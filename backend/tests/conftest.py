@@ -4,7 +4,7 @@ from pathlib import Path
 # Must be set BEFORE the app is imported: tests use a separate database and run Celery tasks inline.
 os.environ.update(
     APP_ENV="test",
-    DATABASE_URL="postgresql+psycopg://agenthub:agenthub@localhost:5432/agenthub_test",
+    DATABASE_URL=os.environ["TEST_DATABASE_URL"],
     SECRET_KEY="test-secret-key-that-is-long-enough-0123456789abcdef",
     FERNET_KEY="Gz0Yx4v0uFq2mHn1kQw3tXx0n5r8sYb9cVd7eLpA2oM=",
     CELERY_TASK_ALWAYS_EAGER="true",

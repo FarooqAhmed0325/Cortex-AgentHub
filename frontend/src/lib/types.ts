@@ -4,7 +4,7 @@ export interface Me { user: User; workspaces: Membership[] }
 export interface Page<T> { items: T[]; total: number; limit: number; offset: number }
 
 export interface Provider {
-  id: string; name: string; provider: "groq" | "mock"; default_model: string; key_hint: string | null;
+  id: string; name: string; provider: "groq" | "openrouter" | "mock"; default_model: string; key_hint: string | null;
   is_active: boolean; created_at: string; is_mock: boolean; has_key: boolean;
 }
 export interface Tool {

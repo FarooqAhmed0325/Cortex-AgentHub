@@ -15,7 +15,7 @@ function ProviderForm({ provider, catalog, onClose }: { provider: Provider | nul
   const toast = useToast();
   const [form, setForm] = useState({ name: provider?.name ?? "", provider: provider?.provider ?? "groq", default_model: provider?.default_model ?? "llama-3.3-70b-versatile", api_key: "" });
   const [error, setError] = useState<string | null>(null);
-  const isGroq = form.provider === "groq";
+  const isApiKeyProvider = form.provider === "groq" || form.provider === "openrouter";
   const save = useMutation({
     mutationFn: () => {
       if (provider) return patch<Provider>(`/llm-providers/${provider.id}`, { name: form.name, default_model: form.default_model, ...(form.api_key ? { api_key: form.api_key } : {}) });
@@ -30,15 +30,50 @@ function ProviderForm({ provider, catalog, onClose }: { provider: Provider | nul
       <form id="provider-form" onSubmit={submit} className="space-y-4">
         {error && <Alert tone="red">{error}</Alert>}
         <Field label="Name">{(i) => <Input id={i} required maxLength={120} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />}</Field>
+                {form.provider !== "mock" && (
+          <Field
+            label="Model"
+            hint={form.provider === "openrouter"
+              ? "Use openrouter/free for free model routing."
+              : "Model ID used by this provider."}
+          >
+            {(i) => (
+              <Input
+                id={i}
+                required
+                maxLength={120}
+                value={form.default_model}
+                onChange={(e) => setForm({ ...form, default_model: e.target.value })}
+              />
+            )}
+          </Field>
+        )}
         {!provider && <Field label="Provider">{(i) => (
-          <Select id={i} value={form.provider} onChange={(e) => { const c = catalog.find((x) => x.provider === e.target.value); setForm({ ...form, provider: e.target.value as "groq" | "mock", default_model: c?.default_model ?? "" }); }}>
+          <Select id={i} value={form.provider} onChange={(e) => { const c = catalog.find((x) => x.provider === e.target.value); setForm({ ...form, provider: e.target.value as "groq" | "openrouter" | "mock", default_model: c?.default_model ?? "" }); }}>
             {catalog.map((c) => <option key={c.provider} value={c.provider}>{c.label}</option>)}
           </Select>)}</Field>}
-        <Field label="Default model" hint={isGroq ? "Any model id available to your Groq account, e.g. llama-3.3-70b-versatile." : undefined}>{(i) => <Input id={i} required value={form.default_model} onChange={(e) => setForm({ ...form, default_model: e.target.value })} />}</Field>
-        {form.provider === "groq" && (
-          <Field label={provider ? "Replace API key" : "Groq API key"} hint={provider ? `Current key: ${provider.key_hint ?? "none"}. Leave blank to keep it.` : "Stored encrypted on the server. It is never shown again."}>
-            {(i) => <Input id={i} type="password" autoComplete="off" required={!provider} minLength={provider ? 0 : 8} placeholder={provider ? "••••••••" : "gsk_…"} value={form.api_key} onChange={(e) => setForm({ ...form, api_key: e.target.value })} />}</Field>
-        )}
+        {isApiKeyProvider && (
+          <Field
+            label={provider ? "Replace API key" : form.provider === "openrouter" ? "OpenRouter API key" : "Groq API key"}
+            hint={provider
+              ? `Current key: ${provider.key_hint ?? "none"}. Leave blank to keep it.`
+              : "Stored encrypted on the server. It is never shown again."
+            }
+          >
+            {(i) => (
+              <Input
+                id={i}
+                type="password"
+                autoComplete="off"
+                required={!provider}
+                minLength={provider ? 0 : 8}
+                placeholder={provider ? "••••••••" : form.provider === "openrouter" ? "sk-or-v1-…" : "gsk_…"}
+                value={form.api_key}
+                onChange={(e) => setForm({ ...form, api_key: e.target.value })}
+              />
+            )}
+        </Field>
+      )}
         {form.provider === "mock" && <Alert tone="violet" title="Testing only">The Mock provider makes no external calls and returns deterministic text labelled MOCK.</Alert>}
       </form>
     </Modal>
@@ -78,7 +113,7 @@ export default function Providers() {
             <Card key={p.id} className="p-5">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex gap-3"><div className="rounded-lg bg-slate-100 p-2 text-slate-600"><Cpu className="h-5 w-5" aria-hidden /></div>
-                  <div><h2 className="flex flex-wrap items-center gap-2 text-sm font-semibold text-slate-900">{p.name}{p.is_mock ? <MockBadge /> : <Badge tone="green">Groq</Badge>}</h2>
+                  <div><h2 className="flex flex-wrap items-center gap-2 text-sm font-semibold text-slate-900">{p.name}{p.is_mock ? <MockBadge /> : <Badge tone="green">{p.provider === "openrouter" ? "OpenRouter" : "Groq"}</Badge>}</h2>
                     <p className="text-xs text-slate-500">Default model: {p.default_model}</p></div></div>
                 <Toggle label={`${p.is_active ? "Deactivate" : "Activate"} ${p.name}`} checked={p.is_active} disabled={!canWrite} onChange={() => toggle.mutate(p)} />
               </div>

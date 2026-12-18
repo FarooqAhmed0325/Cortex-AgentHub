@@ -10,7 +10,7 @@ from app.schemas.common import ORM
 
 class ProviderIn(BaseModel):
     name: str = Field(min_length=1, max_length=120)
-    provider: Literal["groq", "mock"]
+    provider: Literal["groq", "openrouter", "mock"]
     default_model: str | None = Field(default=None, max_length=120)
     api_key: SecretStr | None = Field(default=None, max_length=500)
 
