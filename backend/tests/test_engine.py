@@ -1,6 +1,6 @@
 """End-to-end engine tests through the real API, Postgres, LangGraph checkpointer and (eager) Celery tasks."""
 
-from datetime import timedelta
+from datetime import date, timedelta
 
 from sqlalchemy import select
 
@@ -395,7 +395,12 @@ def test_dashboard_queue_and_audit_trail(client):
     dash = client.get("/api/v1/dashboard", headers=h).json()
     assert dash["counts"]["completed"] == 1 and dash["counts"]["waiting_for_approval"] == 1
     assert dash["pending_approvals"] == 1 and dash["agents"] == 2 and dash["workflows"] == 1
-    assert sum(d["total"] for d in dash["runs_by_day"]) == 2 and len(dash["recent_runs"]) == 2
+    days = dash["runs_by_day"]
+    assert len(days) == 7 and all(day["total"] == day["completed"] + day["failed"] + day["other"] for day in days)
+    first_day = date.fromisoformat(days[0]["date"])
+    assert [day["date"] for day in days] == [(first_day + timedelta(days=index)).isoformat() for index in range(7)]
+    assert sum(day["total"] for day in days) == 2 and sum(day["completed"] for day in days) == 1
+    assert sum(day["other"] for day in days) == 1 and len(dash["recent_runs"]) == 2
 
     q = client.get("/api/v1/task-queue", headers=h).json()
     assert q["counts"]["waiting_for_approval"] == 1 and [i["status"] for i in q["items"]] == ["waiting_for_approval"]

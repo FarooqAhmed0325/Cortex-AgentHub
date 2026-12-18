@@ -25,7 +25,7 @@ export function Button({ variant = "primary", size = "md", loading, disabled, cl
       {...rest}
       disabled={disabled || loading}
       className={clsx(
-        "inline-flex cursor-pointer select-none items-center justify-center gap-2 rounded-lg font-medium [caret-color:transparent] transition-[color,background-color,border-color,box-shadow] focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed [&_*]:cursor-inherit",
+        "ui-button inline-flex min-h-9 cursor-pointer select-none items-center justify-center gap-2 rounded-lg font-medium [caret-color:transparent] transition-[color,background-color,border-color,box-shadow,transform] focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed [&_*]:cursor-inherit",
         size === "sm" ? "px-3 py-1.5 text-xs" : "px-4 py-2 text-sm", variants[variant], className,
       )}
     >
@@ -37,13 +37,13 @@ export function Button({ variant = "primary", size = "md", loading, disabled, cl
 
 // ---- form controls ---------------------------------------------------------------------------
 
-const control = "block w-full rounded-lg border-0 bg-white px-3 py-2 text-sm text-slate-900 ring-1 ring-inset ring-slate-300 placeholder:text-slate-400 focus:ring-2 focus:ring-slate-700 disabled:bg-slate-50 disabled:text-slate-500";
+const control = "ui-control block min-h-10 w-full rounded-lg border-0 bg-white px-3 py-2 text-sm text-slate-900 ring-1 ring-inset ring-slate-300 placeholder:text-slate-400 focus:ring-2 focus:ring-slate-700 disabled:bg-slate-50 disabled:text-slate-500";
 
 export function Field({ label, hint, error, children }: { label: string; hint?: ReactNode; error?: string | null; children: (id: string) => ReactNode }) {
   const id = useId();
   return (
     <div>
-      <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-slate-700">{label}</label>
+      <label htmlFor={id} className="ui-field-label mb-1.5 block text-sm font-medium text-slate-700">{label}</label>
       {children(id)}
       {hint && !error && <p className="mt-1 text-xs text-slate-500">{hint}</p>}
       {error && <p role="alert" className="mt-1 text-xs text-red-600">{error}</p>}
@@ -76,12 +76,12 @@ export function Toggle({ checked, onChange, label, disabled }: { checked: boolea
 // ---- layout primitives -----------------------------------------------------------------------
 
 export function Card({ className, children }: { className?: string; children: ReactNode }) {
-  return <div className={clsx("rounded-xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)]", className)}>{children}</div>;
+  return <div className={clsx("ui-card rounded-xl border border-slate-200/90 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)]", className)}>{children}</div>;
 }
 
 export function PageHeader({ title, description, actions }: { title: string; description?: string; actions?: ReactNode }) {
   return (
-    <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
+    <div className="ui-page-header mb-6 flex flex-wrap items-start justify-between gap-4">
       <div>
         <h1 className="text-2xl font-medium tracking-tight text-slate-950">{title}</h1>
         {description && <p className="mt-1 max-w-2xl text-sm leading-5 text-slate-500">{description}</p>}
@@ -254,7 +254,7 @@ export const th = "px-4 py-2.5 text-left text-xs font-medium text-slate-500";
 export const td = "px-4 py-3 text-sm text-slate-700";
 
 export function Table({ children }: { children: ReactNode }) {
-  return <div className="overflow-x-auto"><table className="min-w-full divide-y divide-slate-200">{children}</table></div>;
+  return <div className="overflow-x-auto"><table className="ui-table min-w-full divide-y divide-slate-200">{children}</table></div>;
 }
 
 export function Pager({ total, limit, offset, onChange }: { total: number; limit: number; offset: number; onChange: (offset: number) => void }) {
@@ -273,10 +273,10 @@ export function Pager({ total, limit, offset, onChange }: { total: number; limit
 export function Stat({ label, value, tone = "slate", hint }: { label: string; value: ReactNode; tone?: "slate" | "green" | "red" | "amber" | "indigo"; hint?: string }) {
   const c = { slate: "text-slate-900", green: "text-emerald-600", red: "text-red-600", amber: "text-amber-600", indigo: "text-indigo-600" }[tone];
   return (
-    <Card className="p-4">
+    <Card className="ui-stat p-4">
       <p className="text-xs font-medium text-slate-500">{label}</p>
-      <p className={clsx("mt-1 text-2xl font-semibold", c)}>{value}</p>
-      {hint && <p className="mt-0.5 text-xs text-slate-400">{hint}</p>}
+      <p className={clsx("mt-2 text-[28px] font-medium leading-none tabular-nums", c)}>{value}</p>
+      {hint && <p className="mt-2 text-xs text-slate-500">{hint}</p>}
     </Card>
   );
 }

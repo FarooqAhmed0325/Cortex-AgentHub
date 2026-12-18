@@ -1,5 +1,5 @@
 import logging
-from datetime import timedelta
+from datetime import UTC, datetime, time, timedelta
 
 import redis
 from sqlalchemy import func, select
@@ -25,20 +25,45 @@ def _status_counts(db: Session, workspace_id: str) -> dict[str, int]:
 
 def dashboard(db: Session, ctx: RequestContext) -> dict:
     ws = ctx.workspace.id
-    today = utcnow().date()
+    now = utcnow()
+    today = now.date()
     start = today - timedelta(days=6)
+    end = today + timedelta(days=1)
+    start_at = datetime.combine(start, time.min, tzinfo=UTC)
+    end_at = datetime.combine(end, time.min, tzinfo=UTC)
+    daily_runs = (
+        select(
+            func.date(
+                func.timezone("UTC", WorkflowRun.created_at)
+            ).label("run_day"),
+            WorkflowRun.status.label("status"),
+        )
+        .where(
+            WorkflowRun.workspace_id == ws,
+            WorkflowRun.created_at >= start_at,
+            WorkflowRun.created_at < end_at,
+        )
+        .subquery()
+    )
     rows = db.execute(
-        select(func.date(WorkflowRun.created_at), WorkflowRun.status, func.count())
-        .where(WorkflowRun.workspace_id == ws, WorkflowRun.created_at >= utcnow() - timedelta(days=7))
-        .group_by(func.date(WorkflowRun.created_at), WorkflowRun.status)
+        select(
+            daily_runs.c.run_day,
+            daily_runs.c.status,
+            func.count(),
+        ).group_by(
+            daily_runs.c.run_day,
+            daily_runs.c.status,
+        )
     ).all()
-    by_day = {(start + timedelta(days=i)).isoformat(): {"total": 0, "completed": 0, "failed": 0} for i in range(7)}
+    by_day = {
+        (start + timedelta(days=i)).isoformat(): {"total": 0, "completed": 0, "failed": 0, "other": 0}
+        for i in range(7)
+    }
     for day, status, n in rows:
         bucket = by_day.get(day.isoformat())
         if bucket:
             bucket["total"] += n
-            if status in ("completed", "failed"):
-                bucket[status] += n
+            bucket[status if status in ("completed", "failed") else "other"] += n
     recent = list(db.scalars(select(WorkflowRun).where(WorkflowRun.workspace_id == ws)
                              .order_by(WorkflowRun.created_at.desc()).limit(8)))
     return {

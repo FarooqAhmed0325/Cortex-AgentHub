@@ -113,10 +113,18 @@ class QueueOut(BaseModel):
     items: list[RunOut]
 
 
+class RunsByDayOut(BaseModel):
+    date: str
+    total: int
+    completed: int
+    failed: int
+    other: int
+
+
 class DashboardOut(BaseModel):
     counts: dict[str, int]
     pending_approvals: int
     agents: int
     workflows: int
-    runs_by_day: list[dict[str, Any]]
+    runs_by_day: list[RunsByDayOut]
     recent_runs: list[RunOut]

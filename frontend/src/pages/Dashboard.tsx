@@ -9,19 +9,53 @@ import { useWs } from "../lib/hooks";
 import type { Dashboard as DashboardData } from "../lib/types";
 
 function RunsChart({ data }: { data: DashboardData["runs_by_day"] }) {
-  const max = Math.max(1, ...data.map((d) => d.total));
+  const max = Math.max(1, ...data.map((day) => day.total));
+  const hasRuns = data.some((day) => day.total > 0);
+  const plotHeight = 120;
+  const dayLabel = (date: string) => new Date(`${date}T00:00:00Z`).toLocaleDateString(undefined, { weekday: "short", timeZone: "UTC" });
+
+  if (!hasRuns) {
+    return <p className="flex h-32 items-center justify-center rounded-lg border border-dashed border-slate-200 bg-slate-50 text-sm text-slate-500">No runs in the last 7 days</p>;
+  }
+
   return (
-    <div className="flex h-40 items-end gap-2" role="img" aria-label="Runs per day for the last 7 days">
-      {data.map((d) => (
-        <div key={d.date} className="flex flex-1 flex-col items-center gap-1">
-          <div className="flex w-full flex-1 flex-col justify-end" title={`${d.date}: ${d.total} runs (${d.completed} completed, ${d.failed} failed)`}>
-            <div className="w-full rounded-t bg-red-400" style={{ height: `${(d.failed / max) * 100}%` }} />
-            <div className="w-full bg-emerald-500" style={{ height: `${(d.completed / max) * 100}%` }} />
-            <div className="w-full rounded-t bg-slate-300" style={{ height: `${((d.total - d.completed - d.failed) / max) * 100}%` }} />
-          </div>
-          <span className="text-[10px] text-slate-400">{new Date(d.date + "T00:00").toLocaleDateString(undefined, { weekday: "short" })}</span>
-        </div>
-      ))}
+    <div className="relative">
+      <div className="pointer-events-none absolute inset-x-0 top-0 flex flex-col justify-between" style={{ height: plotHeight }} aria-hidden="true">
+        {[1, 0.66, 0.33, 0].map((fraction) => <div key={fraction} className="border-t border-dashed border-slate-200" />)}
+      </div>
+      <div className="relative grid grid-cols-7 gap-2" role="group" aria-label="Runs per day for the last 7 days">
+        {data.map((day) => {
+          const segments = [
+            { label: "Other", count: day.other, color: "bg-slate-400" },
+            { label: "Completed", count: day.completed, color: "bg-emerald-600" },
+            { label: "Failed", count: day.failed, color: "bg-red-500" },
+          ];
+          const details = `${day.date}: ${day.total} total runs, ${day.completed} completed, ${day.failed} failed, ${day.other} other`;
+          return (
+            <div key={day.date} className="group flex min-w-0 flex-col items-center gap-2">
+              <span className="h-4 text-xs tabular-nums text-slate-500">{day.total || ""}</span>
+              <div
+                className="flex w-full items-end justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-700"
+                style={{ height: plotHeight }}
+                title={details}
+                aria-label={details}
+                role="img"
+                tabIndex={0}
+              >
+                <div className="flex h-full w-full max-w-12 flex-col-reverse justify-end overflow-hidden rounded-t-md">
+                  {segments.map((segment) => {
+                    if (!segment.count) return null;
+                    const height = Math.max(3, (segment.count / max) * plotHeight);
+                    return <div key={segment.label} className={`w-full shrink-0 ${segment.color}`} style={{ height: `${height}px` }} />;
+                  })}
+                </div>
+              </div>
+              <span className="text-[11px] text-slate-500">{dayLabel(day.date)}</span>
+              <span className="sr-only">{details}</span>
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }
@@ -61,7 +95,7 @@ export default function Dashboard() {
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
         <Card className="p-5 lg:col-span-2">
           <div className="mb-4 flex items-center justify-between"><h2 className="text-sm font-semibold text-slate-900">Runs, last 7 days</h2>
-            <div className="flex gap-3 text-xs text-slate-500"><span className="flex items-center gap-1"><i className="h-2 w-2 rounded-sm bg-emerald-500" />Completed</span><span className="flex items-center gap-1"><i className="h-2 w-2 rounded-sm bg-red-400" />Failed</span><span className="flex items-center gap-1"><i className="h-2 w-2 rounded-sm bg-slate-300" />Other</span></div></div>
+            <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-500"><span className="flex items-center gap-1"><i className="h-2 w-2 rounded-sm bg-emerald-600" />Completed</span><span className="flex items-center gap-1"><i className="h-2 w-2 rounded-sm bg-red-500" />Failed</span><span className="flex items-center gap-1"><i className="h-2 w-2 rounded-sm bg-slate-400" />Other</span></div></div>
           <RunsChart data={d.runs_by_day} />
         </Card>
         <Card className="p-5">

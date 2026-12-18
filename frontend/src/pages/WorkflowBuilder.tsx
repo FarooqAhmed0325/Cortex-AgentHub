@@ -137,8 +137,9 @@ export default function WorkflowBuilder() {
           </Card>
 
           {model.steps.length === 0 && <Card className="p-8 text-center text-sm text-slate-500">No steps yet. Add an agent step to begin.</Card>}
+          <div className="workflow-timeline">
           {model.steps.map((s, i) => (
-            <Card key={s.id} className="p-5">
+            <Card key={s.id} className={`workflow-step workflow-step-${s.type} p-5`}>
               <div className="mb-4 flex items-center gap-3">
                 <div className={`rounded-lg p-2 ${s.type === "agent" ? "bg-indigo-50 text-indigo-600" : "bg-amber-50 text-amber-600"}`}>{s.type === "agent" ? <Bot className="h-4 w-4" aria-hidden /> : <CheckSquare className="h-4 w-4" aria-hidden />}</div>
                 <div className="min-w-0 flex-1"><span className="text-xs font-medium uppercase tracking-wide text-slate-400">Step {i + 1} · {s.type === "agent" ? "Agent" : "Human approval"}</span> <code className="ml-1 rounded bg-slate-100 px-1.5 text-xs text-slate-500">{s.id}</code></div>
@@ -176,6 +177,7 @@ export default function WorkflowBuilder() {
               </div>
             </Card>
           ))}
+          </div>
           <div className="flex flex-wrap gap-2">
             <Button variant="secondary" onClick={() => addStep("agent")}><Plus className="h-4 w-4" aria-hidden />Add agent step</Button>
             <Button variant="secondary" onClick={() => addStep("approval")}><Plus className="h-4 w-4" aria-hidden />Add human approval</Button>

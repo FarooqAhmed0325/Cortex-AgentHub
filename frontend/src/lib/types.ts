@@ -85,6 +85,6 @@ export interface Queue {
 }
 export interface Dashboard {
   counts: Record<string, number>; pending_approvals: number; agents: number; workflows: number;
-  runs_by_day: { date: string; total: number; completed: number; failed: number }[]; recent_runs: Run[];
+  runs_by_day: { date: string; total: number; completed: number; failed: number; other: number }[]; recent_runs: Run[];
 }
 export interface Member { id: string; user_id: string; email: string; full_name: string; roles: string[]; created_at: string }
