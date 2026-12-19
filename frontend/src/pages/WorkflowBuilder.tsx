@@ -141,7 +141,7 @@ export default function WorkflowBuilder() {
           {model.steps.map((s, i) => (
             <Card key={s.id} className={`workflow-step workflow-step-${s.type} p-5`}>
               <div className="mb-4 flex items-center gap-3">
-                <div className={`rounded-lg p-2 ${s.type === "agent" ? "bg-indigo-50 text-indigo-600" : "bg-amber-50 text-amber-600"}`}>{s.type === "agent" ? <Bot className="h-4 w-4" aria-hidden /> : <CheckSquare className="h-4 w-4" aria-hidden />}</div>
+                <div className={`rounded-md p-2 ${s.type === "agent" ? "bg-[#eef3f7] text-[#183b56]" : "bg-amber-50 text-amber-700"}`}>{s.type === "agent" ? <Bot className="h-4 w-4" aria-hidden /> : <CheckSquare className="h-4 w-4" aria-hidden />}</div>
                 <div className="min-w-0 flex-1"><span className="text-xs font-medium uppercase tracking-wide text-slate-400">Step {i + 1} · {s.type === "agent" ? "Agent" : "Human approval"}</span> <code className="ml-1 rounded bg-slate-100 px-1.5 text-xs text-slate-500">{s.id}</code></div>
                 <Button variant="ghost" size="sm" aria-label="Move step up" disabled={i === 0} onClick={() => move(i, -1)}><ArrowUp className="h-4 w-4" /></Button>
                 <Button variant="ghost" size="sm" aria-label="Move step down" disabled={i === model.steps.length - 1} onClick={() => move(i, 1)}><ArrowDown className="h-4 w-4" /></Button>

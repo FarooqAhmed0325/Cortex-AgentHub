@@ -1,17 +1,21 @@
 @import "tailwindcss";
 
 :root {
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  color: #1b1e24;
-  background: #f6f7f9;
+  --color-cool-cloud: #f4f6f8;
+  --color-surface-white: #ffffff;
+  --color-border-soft: #e2e8f0;
+  font-family: "Segoe UI", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  color: #1e293b;
+  background: var(--color-cool-cloud);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
+  font-variant-numeric: tabular-nums;
 }
 
 body {
   margin: 0;
   min-width: 320px;
-  background: #f6f7f9;
+  background: var(--color-cool-cloud);
 }
 
 * {
@@ -103,36 +107,72 @@ a,
 }
 
 .ui-button:hover:not(:disabled) {
-  transform: translateY(-1px);
+  border-color: transparent;
 }
 
 .ui-button:active:not(:disabled) {
-  transform: translateY(0) scale(0.99);
+  opacity: 0.9;
 }
 
 .ui-card {
+  background-color: var(--color-surface-white);
+  border-color: var(--color-border-soft);
   transition: border-color 160ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 160ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+.ui-card.p-5 {
+  padding: 1rem;
+}
+
+.ui-page-header {
+  margin-bottom: 1.25rem;
+}
+
 .ui-control {
+  background-color: var(--color-surface-white);
   transition: background-color 140ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 140ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .ui-table thead th {
-  background-color: #f8fafc;
+  background-color: var(--color-cool-cloud);
   white-space: nowrap;
+  letter-spacing: 0;
 }
 
 .ui-table tbody tr {
   transition: background-color 120ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+.ui-table tbody td {
+  vertical-align: middle;
+  line-height: 1.4;
+}
+
+.ui-table-wrap {
+  scrollbar-color: #cbd5e1 transparent;
+  scrollbar-width: thin;
+}
+
+.app-sidebar-nav {
+  scrollbar-width: none;
+  overscroll-behavior: contain;
+}
+
+.app-sidebar-nav::-webkit-scrollbar {
+  display: none;
+}
+
 .app-sidebar {
-  background-image: linear-gradient(180deg, #ffffff 0%, #fbfcfd 100%);
+  background-color: var(--color-cool-cloud);
+}
+
+.app-main {
+  background-color: var(--color-cool-cloud);
 }
 
 .app-sidebar-nav > div:not(:first-child) > p {
-  color: #64748b;
+  color: #667586;
+  letter-spacing: 0.015em;
 }
 
 .app-nav-link {
@@ -141,27 +181,28 @@ a,
 }
 
 .app-nav-link-active {
-  color: #111827;
-  background-color: #f1f5f9;
+  color: #102a43;
+  background-color: #fff7e2;
 }
 
 .app-nav-link-active::before {
   position: absolute;
-  top: 8px;
-  bottom: 8px;
+  top: 7px;
+  bottom: 7px;
   left: 0;
-  width: 2px;
-  border-radius: 2px;
-  background-color: #f59e0b;
+  width: 3px;
+  border-radius: 0 2px 2px 0;
+  background-color: #d49b1d;
   content: "";
 }
 
 .app-nav-link-active svg {
-  color: #315f87;
+  color: #a66c00;
 }
 
 .app-header {
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.025);
+  background-color: var(--color-cool-cloud);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.035);
 }
 
 .app-avatar {
@@ -171,7 +212,7 @@ a,
 }
 
 .app-workspace-select {
-  min-height: 36px;
+  min-height: 40px;
   border-color: #d7dee7;
 }
 
@@ -185,10 +226,6 @@ a,
   box-shadow: 0 4px 12px rgba(15, 23, 42, 0.055);
 }
 
-.app-main > * {
-  animation: app-page-enter 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
 .workflow-timeline {
   display: grid;
   gap: 16px;
@@ -196,7 +233,7 @@ a,
 
 .workflow-step {
   position: relative;
-  border-left-width: 3px;
+  border-left-width: 1px;
 }
 
 .workflow-step-agent {
@@ -373,7 +410,7 @@ a,
 
 .agent-row {
   display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(140px, 0.8fr) auto;
+  grid-template-columns: minmax(0, 1.4fr) minmax(140px, 0.8fr) minmax(230px, auto);
   align-items: center;
   gap: 20px;
   padding: 18px 20px;
@@ -389,6 +426,10 @@ a,
   min-width: 0;
   align-items: flex-start;
   gap: 12px;
+}
+
+.agent-identity p {
+  overflow-wrap: anywhere;
 }
 
 .agent-mark {
@@ -414,6 +455,10 @@ a,
   align-items: center;
   justify-content: flex-end;
   gap: 10px;
+}
+
+.agent-controls > :last-child {
+  flex: 0 0 auto;
 }
 
 @keyframes workflow-route-draw {
@@ -497,6 +542,18 @@ a,
   }
 }
 
+@media (min-width: 768px) and (max-width: 1023px) {
+  .agent-row {
+    grid-template-columns: minmax(0, 1.2fr) minmax(130px, 0.8fr);
+  }
+
+  .agent-controls {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+    padding-left: 52px;
+  }
+}
+
 @media (max-width: 420px) {
   .auth-shell {
     padding: 0;
@@ -535,6 +592,6 @@ a,
 @media (prefers-reduced-motion: reduce) {
   .ui-button:hover:not(:disabled),
   .ui-button:active:not(:disabled) {
-    transform: none;
+    opacity: 1;
   }
 }

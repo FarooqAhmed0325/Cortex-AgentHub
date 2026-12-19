@@ -1,12 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
 import { Bot, CheckCircle2, GitBranch, Play } from "lucide-react";
 import { Link } from "react-router-dom";
-import { Alert, Button, Card, ErrorState, MockBadge, PageHeader, Spinner, Stat, StatusBadge, Table, td, th } from "../components/ui";
+import { Alert, Button, Card, ErrorState, MockBadge, PageHeader, Spinner, StatusBadge, Table, td, th } from "../components/ui";
 import { get } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { timeAgo } from "../lib/format";
 import { useWs } from "../lib/hooks";
-import type { Dashboard as DashboardData } from "../lib/types";
+import type { Dashboard as DashboardData, RunStatus } from "../lib/types";
+
+const RUN_STATUSES: RunStatus[] = ["pending", "queued", "running", "waiting_for_approval", "completed", "failed", "rejected", "cancelled"];
 
 function RunsChart({ data }: { data: DashboardData["runs_by_day"] }) {
   const max = Math.max(1, ...data.map((day) => day.total));
@@ -64,15 +66,23 @@ export default function Dashboard() {
   const ws = useWs();
   const { can } = useAuth();
   const q = useQuery({ queryKey: [ws, "dashboard"], queryFn: () => get<DashboardData>("/dashboard"), refetchInterval: 5000 });
-  if (q.isLoading) return <Spinner />;
-  if (q.isError) return <ErrorState error={q.error} retry={() => q.refetch()} />;
+  if (!q.data) return q.isError ? <ErrorState error={q.error} retry={() => q.refetch()} /> : <Spinner />;
   const d = q.data!;
-  const active = d.counts.pending + d.counts.queued + d.counts.running;
+  const failedCount = d.counts.failed ?? 0;
+  const recentFailures = d.recent_runs.filter((run) => run.status === "failed").slice(0, 3);
+  const updatedAt = new Date(q.dataUpdatedAt);
+  const updatedAtLabel = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit", second: "2-digit" }).format(updatedAt);
   const empty = d.agents === 0 || d.workflows === 0;
 
   return (
     <>
-      <PageHeader title="Dashboard" description="Workflow activity across your workspace." actions={can("workflows:read") && <Link to="/workflows"><Button><Play className="h-4 w-4" aria-hidden />Run a workflow</Button></Link>} />
+      <PageHeader title="Dashboard" description="Workflow activity across your workspace." actions={<>
+        <p className="text-xs text-slate-500">
+          {q.isError ? <span className="font-medium text-amber-800">Refresh failed; last successful update </span> : "Last updated "}
+          <time dateTime={updatedAt.toISOString()}>{updatedAtLabel}</time>
+        </p>
+        {can("workflows:read") && <Link to="/workflows"><Button><Play className="h-4 w-4" aria-hidden />Run a workflow</Button></Link>}
+      </>} />
       {empty && can("agents:write") && (
         <Card className="mb-6 p-5">
           <h2 className="text-sm font-semibold text-slate-900">Get started</h2>
@@ -83,14 +93,55 @@ export default function Dashboard() {
           </ol>
         </Card>
       )}
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <Stat label="In progress" value={active} tone="indigo" hint={`${d.counts.waiting_for_approval} awaiting approval`} />
-        <Stat label="Completed" value={d.counts.completed} tone="green" />
-        <Stat label="Failed" value={d.counts.failed} tone={d.counts.failed ? "red" : "slate"} />
-        <Stat label="Pending approvals" value={d.pending_approvals} tone={d.pending_approvals ? "amber" : "slate"} />
-      </div>
+      <Card className="p-4 sm:p-5">
+        <h2 className="mb-4 text-sm font-semibold text-slate-900">Workflow run statuses</h2>
+        <dl className="grid grid-cols-2 gap-x-4 gap-y-4 sm:grid-cols-4">
+          {RUN_STATUSES.map((status) => (
+            <div key={status} className="min-w-0 border-b border-slate-100 pb-3 last:border-0 sm:border-0 sm:pb-0">
+              <dt><StatusBadge status={status} /></dt>
+              <dd className="mt-2 text-xl font-semibold tabular-nums text-slate-900">{d.counts[status] ?? 0}</dd>
+            </div>
+          ))}
+        </dl>
+        <div className="mt-4 flex items-center justify-between border-t border-slate-200 pt-3 text-sm">
+          <span className="font-medium text-slate-700">Pending approval requests</span>
+          <span className="tabular-nums text-slate-900">{d.pending_approvals}</span>
+        </div>
+      </Card>
       {d.pending_approvals > 0 && can("approvals:read") && (
         <div className="mt-4"><Alert tone="amber" title="Human review needed"><Link className="underline" to="/approvals">{d.pending_approvals} request(s) are paused waiting for a decision.</Link></Alert></div>
+      )}
+      {can("runs:read") && failedCount > 0 && (
+        <Card className="mt-4 p-5">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 className="text-sm font-semibold text-slate-900">Recent failed runs</h2>
+              <p className="mt-1 text-xs text-slate-500">{failedCount} failed run(s) in this workspace</p>
+            </div>
+            <Link to="/runs" className="text-sm font-medium text-[#183b56] hover:underline">View run history</Link>
+          </div>
+          {recentFailures.length ? (
+            <ul className="mt-3 divide-y divide-slate-100">
+              {recentFailures.map((run) => (
+                <li key={run.id} className="py-3 first:pt-0 last:pb-0">
+                  <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                        <Link to={`/runs/${run.id}`} className="font-medium text-[#183b56] hover:underline">{run.workflow_name ?? "Workflow"}</Link>
+                        {run.workflow_version != null && <span className="text-xs text-slate-400">v{run.workflow_version}</span>}
+                        <span className="text-xs text-slate-500">{timeAgo(run.finished_at ?? run.created_at)}</span>
+                      </div>
+                      <p className="mt-1 line-clamp-2 break-words text-sm text-red-800" title={run.error ?? undefined}>{run.error ?? "No run error summary is available."}</p>
+                    </div>
+                    <Link to={`/runs/${run.id}`} className="shrink-0 text-sm font-medium text-[#183b56] hover:underline">Inspect run</Link>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-3 text-sm text-slate-600">No failed runs appear in the 8 most recent runs. Use run history to find older failures.</p>
+          )}
+        </Card>
       )}
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
         <Card className="p-5 lg:col-span-2">

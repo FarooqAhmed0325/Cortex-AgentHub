@@ -47,7 +47,7 @@ export default function Agents() {
                   <span className="agent-mark"><Bot className="h-5 w-5" aria-hidden /></span>
                   <div className="min-w-0">
                     <Link to={`/agents/${a.id}`} className="font-medium text-slate-900 hover:text-slate-700 hover:underline">{a.name}</Link>
-                    {a.description && <p className="mt-0.5 max-w-xl truncate text-xs text-slate-500">{a.description}</p>}
+                    {a.description && <p className="mt-1 max-w-2xl text-sm leading-5 text-slate-600">{a.description}</p>}
                     <p className="mt-2 text-xs text-slate-500">{a.config.provider_name ?? "No provider"} <span aria-hidden>·</span> {a.config.model ?? "Provider default"} {a.config.provider_config_id && mockIds.has(a.config.provider_config_id) && <MockBadge />}</p>
                   </div>
                 </div>

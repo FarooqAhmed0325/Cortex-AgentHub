@@ -110,16 +110,16 @@ export default function Providers() {
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
           {q.data!.map((p) => (
-            <Card key={p.id} className="p-5">
+            <Card key={p.id} className="flex h-full flex-col p-5">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex gap-3"><div className="rounded-lg bg-slate-100 p-2 text-slate-600"><Cpu className="h-5 w-5" aria-hidden /></div>
-                  <div><h2 className="flex flex-wrap items-center gap-2 text-sm font-semibold text-slate-900">{p.name}{p.is_mock ? <MockBadge /> : <Badge tone="green">{p.provider === "openrouter" ? "OpenRouter" : "Groq"}</Badge>}</h2>
-                    <p className="text-xs text-slate-500">Default model: {p.default_model}</p></div></div>
+                  <div className="min-w-0"><h2 className="flex flex-wrap items-center gap-2 text-sm font-semibold text-slate-900">{p.name}{p.is_mock ? <MockBadge /> : <Badge tone="green">{p.provider === "openrouter" ? "OpenRouter" : "Groq"}</Badge>}</h2>
+                    <p className="break-words text-xs leading-5 text-slate-500">Default model: {p.default_model}</p></div></div>
                 <Toggle label={`${p.is_active ? "Deactivate" : "Activate"} ${p.name}`} checked={p.is_active} disabled={!canWrite} onChange={() => toggle.mutate(p)} />
               </div>
               {results[p.id] && <div className="mt-3"><Alert tone={results[p.id].ok ? "blue" : "red"}>{results[p.id].message} ({results[p.id].ms} ms)</Alert></div>}
               {canWrite && (
-                <div className="mt-4 flex flex-wrap gap-2">
+                <div className="mt-auto flex flex-wrap gap-2 pt-4">
                   <Button size="sm" variant="secondary" loading={testing === p.id} onClick={() => void test(p)}>Test connection</Button>
                   <Button size="sm" variant="secondary" onClick={() => setEditing(p)}>Edit</Button>
                   <Button size="sm" variant="ghost" onClick={() => setToDelete(p)}>Delete</Button>

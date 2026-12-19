@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-19",
+  "title": "Design System: Cortex AgentHub",
+  "extensions": {
+    "colorMeta": {
+      "cortex-navy": { "role": "primary", "displayName": "Cortex Navy", "canonical": "#102a43" },
+      "cortex-navy-hover": { "role": "primary", "displayName": "Cortex Navy Hover", "canonical": "#173c5b" },
+      "navy-ink": { "role": "primary", "displayName": "Navy Ink", "canonical": "#183b56" },
+      "muted-gold": { "role": "secondary", "displayName": "Muted Gold", "canonical": "#d49b1d" },
+      "active-gold": { "role": "secondary", "displayName": "Active Gold", "canonical": "#a66c00" },
+      "gold-wash": { "role": "secondary", "displayName": "Gold Wash", "canonical": "#fff7e2" },
+      "logo-charcoal": { "role": "neutral", "displayName": "Logo Charcoal", "canonical": "#111827" },
+      "logo-gold": { "role": "secondary", "displayName": "Logo Gold", "canonical": "#f59e0b" },
+      "cool-cloud": { "role": "neutral", "displayName": "Cool Cloud", "canonical": "#f4f6f8" },
+      "surface-white": { "role": "neutral", "displayName": "Surface White", "canonical": "#ffffff" },
+      "focus-blue": { "role": "tertiary", "displayName": "Focus Blue", "canonical": "#315f87" }
+    },
+    "typographyMeta": {
+      "body": { "displayName": "Application Sans", "purpose": "Root UI text and supporting copy." },
+      "title": { "displayName": "Page Title", "purpose": "Compact page and authentication headings." },
+      "action": { "displayName": "Action", "purpose": "Buttons, navigation, and form labels." },
+      "label": { "displayName": "Metadata Label", "purpose": "Compact supporting metadata." }
+    },
+    "shadows": [
+      { "name": "surface-rest", "value": "0 1px 2px rgba(15,23,42,0.035)", "purpose": "Low separation for white cards at rest." },
+      { "name": "surface-hover", "value": "0 4px 12px rgba(15,23,42,0.055)", "purpose": "Soft hover elevation for dashboard statistics." },
+      { "name": "auth-frame", "value": "0 16px 40px rgba(15,23,42,0.08)", "purpose": "Contain the sign-in/register frame." },
+      { "name": "input-focus", "value": "0 0 0 3px rgba(49,95,135,0.14)", "purpose": "Authentication input focus ring." }
+    ],
+    "motion": [
+      { "name": "state-transition", "value": "150ms cubic-bezier(0.22,1,0.36,1)", "purpose": "Color, border, opacity, and shadow state changes." },
+      { "name": "auth-entry", "value": "420ms cubic-bezier(0.22,1,0.36,1)", "purpose": "One-time sign-in frame entrance." },
+      { "name": "workflow-route-draw", "value": "1.4s 220ms cubic-bezier(0.22,1,0.36,1)", "purpose": "Authentication workflow illustration route draw." },
+      { "name": "reduced-motion", "value": "0.01ms", "purpose": "Reduced-motion override for animation and transition duration." }
+    ],
+    "breakpoints": [
+      { "name": "narrow-mobile", "value": "420px" },
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Primary task action in workspace and authentication forms.",
+      "html": "<button class=\"ds-button-primary\">Create workflow</button>",
+      "css": ".ds-button-primary { min-height: 40px; padding: 8px 16px; border: 0; border-radius: 6px; background: #102a43; color: #fff; font: 500 14px/20px \"Segoe UI\", sans-serif; transition: background-color 150ms cubic-bezier(0.22,1,0.36,1); } .ds-button-primary:hover { background: #173c5b; } .ds-button-primary:focus-visible { outline: 2px solid #102a43; outline-offset: 2px; }"
+    },
+    {
+      "name": "White Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Shared container for related operational content.",
+      "html": "<section class=\"ds-card\">Run summary</section>",
+      "css": ".ds-card { border: 1px solid #e2e8f0; border-radius: 6px; background: #fff; box-shadow: 0 1px 2px rgba(15,23,42,0.035); padding: 16px; }"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Labeled, full-width field with visible focus treatment.",
+      "html": "<input class=\"ds-input\" aria-label=\"Workflow name\" />",
+      "css": ".ds-input { box-sizing: border-box; width: 100%; min-height: 40px; padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 6px; background: #fff; color: #1e293b; font: 400 14px/20px \"Segoe UI\", sans-serif; } .ds-input:focus-visible { outline: 2px solid #315f87; outline-offset: 2px; }"
+    },
+    {
+      "name": "Active Navigation Item",
+      "kind": "nav",
+      "refersTo": "navigation-active",
+      "description": "Current location in the workspace sidebar.",
+      "html": "<a class=\"ds-nav-active\" href=\"#\"><span aria-hidden=\"true\">Icon</span> Dashboard</a>",
+      "css": ".ds-nav-active { position: relative; display: flex; min-height: 40px; align-items: center; gap: 12px; padding: 8px 10px; border-radius: 6px; background: #fff7e2; color: #102a43; font: 500 14px/20px \"Segoe UI\", sans-serif; } .ds-nav-active::before { position: absolute; top: 7px; bottom: 7px; left: 0; width: 3px; border-radius: 0 2px 2px 0; background: #d49b1d; content: \"\"; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Control Desk",
+    "overview": "Cortex AgentHub presents agent configuration and execution as precise, calm, accountable operational work. Cool, light surfaces establish the field; navy marks decisive actions and muted gold identifies current location and review emphasis. Keep the system compact and quietly utilitarian, with the existing logo and sign-in illustration retained.",
+    "keyCharacteristics": [
+      "Cool-cloud canvas with white working surfaces.",
+      "Navy actions and restrained gold navigation accents.",
+      "Compact controls and semantically colored status states.",
+      "Flat-at-rest surfaces with elevation reserved for interaction and overlays."
+    ],
+    "rules": [
+      { "name": "The State Meaning Rule", "body": "Keep status colors consistent across all operational views.", "section": "colors" },
+      { "name": "The Flat-at-Rest Rule", "body": "Use borders and tone for structure; reserve stronger elevation for hover, overlays, and the auth frame.", "section": "elevation" },
+      { "name": "Visible Focus Rule", "body": "Keep keyboard focus visible with the established focus-blue treatment.", "section": "components" }
+    ],
+    "dos": [
+      "Do use the existing logo and keep navy, muted gold, and cool-neutral roles intact.",
+      "Do preserve status semantics, visible focus, and reduced-motion handling.",
+      "Do reuse shared button, card, field, badge, dialog, and table patterns."
+    ],
+    "donts": [
+      "Don't add purple or blue gradient backdrops, glass effects, or glow.",
+      "Don't use gold in place of completion or failure colors or remove the Mock label.",
+      "Don't add nested card scaffolds, oversized headings, or routine page-transition animation."
+    ]
+  }
+}

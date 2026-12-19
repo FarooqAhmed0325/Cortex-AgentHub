@@ -13,7 +13,7 @@ type Variant = "primary" | "secondary" | "danger" | "ghost";
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> { variant?: Variant; size?: "sm" | "md"; loading?: boolean }
 
 const variants: Record<Variant, string> = {
-  primary: "bg-slate-900 text-white hover:bg-slate-800 focus-visible:outline-slate-900 disabled:bg-slate-300",
+  primary: "bg-[#102a43] text-white hover:bg-[#173c5b] focus-visible:outline-[#102a43] disabled:bg-slate-300",
   secondary: "bg-white text-slate-700 ring-1 ring-inset ring-slate-300 hover:bg-slate-50 disabled:text-slate-400",
   danger: "bg-red-700 text-white hover:bg-red-800 focus-visible:outline-red-700 disabled:bg-red-300",
   ghost: "text-slate-600 hover:bg-slate-100 disabled:text-slate-400",
@@ -25,7 +25,7 @@ export function Button({ variant = "primary", size = "md", loading, disabled, cl
       {...rest}
       disabled={disabled || loading}
       className={clsx(
-        "ui-button inline-flex min-h-9 cursor-pointer select-none items-center justify-center gap-2 rounded-lg font-medium [caret-color:transparent] transition-[color,background-color,border-color,box-shadow,transform] focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed [&_*]:cursor-inherit",
+        "ui-button inline-flex min-h-10 cursor-pointer select-none items-center justify-center gap-2 rounded-md font-medium [caret-color:transparent] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed [&_*]:cursor-inherit",
         size === "sm" ? "px-3 py-1.5 text-xs" : "px-4 py-2 text-sm", variants[variant], className,
       )}
     >
@@ -37,7 +37,7 @@ export function Button({ variant = "primary", size = "md", loading, disabled, cl
 
 // ---- form controls ---------------------------------------------------------------------------
 
-const control = "ui-control block min-h-10 w-full rounded-lg border-0 bg-white px-3 py-2 text-sm text-slate-900 ring-1 ring-inset ring-slate-300 placeholder:text-slate-400 focus:ring-2 focus:ring-slate-700 disabled:bg-slate-50 disabled:text-slate-500";
+const control = "ui-control block min-h-10 w-full rounded-md border-0 bg-white px-3 py-2 text-sm text-slate-900 ring-1 ring-inset ring-slate-300 placeholder:text-slate-400 focus:ring-2 focus:ring-[#315f87] disabled:bg-slate-50 disabled:text-slate-500";
 
 export function Field({ label, hint, error, children }: { label: string; hint?: ReactNode; error?: string | null; children: (id: string) => ReactNode }) {
   const id = useId();
@@ -66,7 +66,7 @@ export function Toggle({ checked, onChange, label, disabled }: { checked: boolea
     <button
       type="button" role="switch" aria-checked={checked} aria-label={label} disabled={disabled}
       onClick={() => onChange(!checked)}
-      className={clsx("relative inline-flex h-6 w-11 shrink-0 cursor-pointer select-none items-center rounded-full [caret-color:transparent] [&_*]:cursor-inherit transition disabled:cursor-not-allowed disabled:opacity-50", checked ? "bg-slate-900" : "bg-slate-300")}
+      className={clsx("relative inline-flex h-6 w-11 shrink-0 cursor-pointer select-none items-center rounded-full [caret-color:transparent] [&_*]:cursor-inherit transition disabled:cursor-not-allowed disabled:opacity-50", checked ? "bg-[#102a43]" : "bg-slate-300")}
     >
       <span className={clsx("inline-block h-5 w-5 rounded-full bg-white shadow transition", checked ? "translate-x-5" : "translate-x-0.5")} />
     </button>
@@ -76,7 +76,7 @@ export function Toggle({ checked, onChange, label, disabled }: { checked: boolea
 // ---- layout primitives -----------------------------------------------------------------------
 
 export function Card({ className, children }: { className?: string; children: ReactNode }) {
-  return <div className={clsx("ui-card rounded-xl border border-slate-200/90 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)]", className)}>{children}</div>;
+  return <div className={clsx("ui-card rounded-md border border-slate-200 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.035)]", className)}>{children}</div>;
 }
 
 export function PageHeader({ title, description, actions }: { title: string; description?: string; actions?: ReactNode }) {
@@ -93,10 +93,10 @@ export function PageHeader({ title, description, actions }: { title: string; des
 
 type Tone = "slate" | "indigo" | "green" | "red" | "amber" | "blue" | "violet";
 const tones: Record<Tone, string> = {
-  slate: "bg-slate-100 text-slate-700 ring-slate-500/20", indigo: "bg-indigo-50 text-indigo-700 ring-indigo-600/20",
+  slate: "bg-slate-100 text-slate-700 ring-slate-500/20", indigo: "bg-[#eef3f7] text-[#183b56] ring-[#315f87]/20",
   green: "bg-emerald-50 text-emerald-700 ring-emerald-600/20", red: "bg-red-50 text-red-700 ring-red-600/20",
   amber: "bg-amber-50 text-amber-800 ring-amber-600/20", blue: "bg-sky-50 text-sky-700 ring-sky-600/20",
-  violet: "bg-violet-50 text-violet-700 ring-violet-600/20",
+  violet: "bg-slate-100 text-slate-700 ring-slate-500/20",
 };
 export function Badge({ tone = "slate", children, className }: { tone?: Tone; children: ReactNode; className?: string }) {
   return <span className={clsx("inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-medium ring-1 ring-inset", tones[tone], className)}>{children}</span>;
@@ -125,7 +125,7 @@ export function MockBadge() {
 
 export function Spinner({ label = "Loading" }: { label?: string }) {
   return (
-    <div role="status" className="flex items-center justify-center gap-2 py-12 text-sm text-slate-500">
+    <div role="status" className="flex items-center justify-center gap-2 py-10 text-sm text-slate-500">
       <Loader2 className="h-5 w-5 animate-spin" aria-hidden /> {label}…
     </div>
   );
@@ -133,7 +133,7 @@ export function Spinner({ label = "Loading" }: { label?: string }) {
 
 export function EmptyState({ title, description, action }: { title: string; description?: string; action?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center px-6 py-14 text-center">
+    <div className="flex flex-col items-center px-6 py-10 text-center">
       <div className="mb-3 rounded-full bg-slate-100 p-3 text-slate-400"><Inbox className="h-6 w-6" aria-hidden /></div>
       <h3 className="text-sm font-semibold text-slate-900">{title}</h3>
       {description && <p className="mt-1 max-w-sm text-sm text-slate-500">{description}</p>}
@@ -154,7 +154,7 @@ export function ErrorState({ error, retry }: { error: unknown; retry?: () => voi
 }
 
 export function Alert({ tone = "amber", title, children }: { tone?: "amber" | "red" | "violet" | "blue"; title?: string; children: ReactNode }) {
-  const c = { amber: "bg-amber-50 text-amber-900 ring-amber-200", red: "bg-red-50 text-red-900 ring-red-200", violet: "bg-violet-50 text-violet-900 ring-violet-200", blue: "bg-sky-50 text-sky-900 ring-sky-200" }[tone];
+  const c = { amber: "bg-amber-50 text-amber-900 ring-amber-200", red: "bg-red-50 text-red-900 ring-red-200", violet: "bg-slate-50 text-slate-800 ring-slate-200", blue: "bg-sky-50 text-sky-900 ring-sky-200" }[tone];
   return (
     <div role="alert" className={clsx("flex gap-3 rounded-lg p-3 text-sm ring-1 ring-inset", c)}>
       <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
@@ -175,12 +175,12 @@ export function Modal({ open, onClose, title, children, footer, wide }: { open: 
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center overflow-y-auto bg-slate-900/50 p-0 sm:items-center sm:p-4" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div role="dialog" aria-modal="true" aria-label={title} className={clsx("w-full rounded-t-2xl bg-white shadow-xl sm:rounded-2xl", wide ? "max-w-3xl" : "max-w-lg")}>
+      <div role="dialog" aria-modal="true" aria-label={title} className={clsx("w-full rounded-t-lg bg-white shadow-xl sm:rounded-lg", wide ? "max-w-3xl" : "max-w-lg")}>
         <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
           <h2 className="text-base font-semibold text-slate-900">{title}</h2>
           <button onClick={onClose} aria-label="Close dialog" className="rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"><X className="h-5 w-5" /></button>
         </div>
-        <div className="max-h-[70vh] overflow-y-auto px-5 py-4">{children}</div>
+        <div className="max-h-[min(78vh,48rem)] overflow-y-auto px-5 py-4">{children}</div>
         {footer && <div className="flex justify-end gap-2 border-t border-slate-200 px-5 py-3">{footer}</div>}
       </div>
     </div>
@@ -250,11 +250,11 @@ export function Tabs<T extends string>({ value, onChange, tabs }: { value: T; on
   );
 }
 
-export const th = "px-4 py-2.5 text-left text-xs font-medium text-slate-500";
-export const td = "px-4 py-3 text-sm text-slate-700";
+export const th = "px-3 py-2 text-left text-xs font-medium text-slate-500";
+export const td = "px-3 py-2.5 text-sm text-slate-700";
 
 export function Table({ children }: { children: ReactNode }) {
-  return <div className="overflow-x-auto"><table className="ui-table min-w-full divide-y divide-slate-200">{children}</table></div>;
+  return <div className="ui-table-wrap overflow-x-auto"><table className="ui-table min-w-full divide-y divide-slate-200">{children}</table></div>;
 }
 
 export function Pager({ total, limit, offset, onChange }: { total: number; limit: number; offset: number; onChange: (offset: number) => void }) {
@@ -271,7 +271,7 @@ export function Pager({ total, limit, offset, onChange }: { total: number; limit
 }
 
 export function Stat({ label, value, tone = "slate", hint }: { label: string; value: ReactNode; tone?: "slate" | "green" | "red" | "amber" | "indigo"; hint?: string }) {
-  const c = { slate: "text-slate-900", green: "text-emerald-600", red: "text-red-600", amber: "text-amber-600", indigo: "text-indigo-600" }[tone];
+  const c = { slate: "text-slate-900", green: "text-emerald-700", red: "text-red-700", amber: "text-amber-700", indigo: "text-[#183b56]" }[tone];
   return (
     <Card className="ui-stat p-4">
       <p className="text-xs font-medium text-slate-500">{label}</p>

@@ -19,7 +19,7 @@ function Flow({ def, agents }: { def: WorkflowDefinition; agents: Map<string, Ag
         return (
           <li key={s.id}>
             <div className="flex items-start gap-3 rounded-lg p-3 ring-1 ring-inset ring-slate-200">
-              <div className={`rounded-lg p-2 ${s.type === "agent" ? "bg-indigo-50 text-indigo-600" : "bg-amber-50 text-amber-600"}`}>{s.type === "agent" ? <Bot className="h-4 w-4" aria-hidden /> : <CheckSquare className="h-4 w-4" aria-hidden />}</div>
+              <div className={`rounded-md p-2 ${s.type === "agent" ? "bg-[#eef3f7] text-[#183b56]" : "bg-amber-50 text-amber-700"}`}>{s.type === "agent" ? <Bot className="h-4 w-4" aria-hidden /> : <CheckSquare className="h-4 w-4" aria-hidden />}</div>
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-medium text-slate-900">{i + 1}. {s.name} <code className="ml-1 text-xs font-normal text-slate-400">{s.id}</code></p>
                 {s.type === "agent" ? <p className="text-xs text-slate-500">Agent: {agent?.name ?? "unknown"}{s.agent_version ? ` (pinned v${s.agent_version})` : ""} · up to {s.retry?.max_attempts ?? 1} attempt(s)</p>
